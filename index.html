@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Clean Crew - Autonomous Onboarding Portal (V3.6)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tcc: {
+              light: '#f4f6f4',
+              green: '#2e7d32',
+              dark: '#1e3f20',
+              accent: '#10b981',
+              pink: '#ec4899',
+              yellow: '#f59e0b',
+              blue: '#1d4ed8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; color: black !important; }
+      .print-container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+      .page-break { page-break-before: always; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-full text-slate-800 flex flex-col antialiased">
+
+  <!-- TOP MANAGEMENT BRANDING BAR -->
+  <header class="bg-tcc-dark text-white px-4 py-3 flex items-center justify-between shadow-md flex-shrink-0 no-print">
+    <!-- HIDDEN TAP ZONE: Clicking our logo prompt 3 times opens the password unlock box -->
+    <div class="flex items-center gap-2 cursor-pointer select-none" onclick="handleLogoClicks()">
+      <div class="p-1.5 bg-white/10 rounded-lg">
+        <svg class="w-5 h-5 text-tcc-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-bold text-xs leading-none tracking-wide">TCC ONBOARDING HUB</h1>
+        <p class="text-[9px] text-emerald-300 mt-1">Autonomous Portal V3.6 — Secure Gatekeeper Active</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-1.5">
+      <!-- Hidden by default from the crew view -->
+      <button id="admin-master-setup-btn" onclick="toggleAdminPanel()" class="bg-amber-500 hover:bg-amber-600 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg transition-colors hidden items-center gap-1">
+        ⚙️ Setup Contract
+      </button>
+      <span id="nav-step-tracker" class="text-[10px] font-bold text-emerald-200 bg-white/10 px-2 py-1.5 rounded-full">Step 1 of 7</span>
+    </div>
+  </header>
+
+  <!-- OFFICE AGREEMENT SETUP MANAGEMENT DRAWER (PASSWORD SHIELDED) -->
+  <div id="admin-config-panel" class="bg-amber-50 border-b border-amber-200 p-4 space-y-3 hidden no-print">
+    <div class="flex items-center justify-between border-b border-amber-200 pb-1.5">
+      <h3 class="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center gap-1">🛠️ Master Office Contract Variable Configurator</h3>
+      <div class="flex gap-3 items-center">
+        <button onclick="lockAdminConsole()" class="text-xs text-red-700 font-extrabold underline">🔒 Lock & Hide Console</button>
+        <button onclick="toggleAdminPanel()" class="text-xs text-amber-700 font-bold underline">Close view</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div>
+        <label class="block text-[9px] font-bold text-amber-700 uppercase mb-0.5">Hourly Wage Rate (NZD)</label>
+        <input type="text" id="cfg-wage" value="$24.00" oninput="updateContractText()" class="w-full px-2 py-1.5 text-xs rounded border border-amber-300 outline-none">
+      </div>
+      <div>
+        <label class="block text-[9px] font-bold text-amber-700 uppercase mb-0.5">Guaranteed Minimum Hours</label>
+        <input type="text" id="cfg-hours" value="10 hours per week" oninput="updateContractText()" class="w-full px-2 py-1.5 text-xs rounded border border-amber-300 outline-none">
+      </div>
+      <div>
+        <label class="block text-[9px] font-bold text-amber-700 uppercase mb-0.5">Location Scope</label>
+        <input type="text" id="cfg-location" value="Hastings/Napier" oninput="updateContractText()" class="w-full px-2 py-1.5 text-xs rounded border border-amber-300 outline-none">
+      </div>
+      <div>
+        <label class="block text-[9px] font-bold text-amber-700 uppercase mb-0.5">Commencement Status</label>
+        <input type="text" id="cfg-commence" value="To be Confirmed" oninput="updateContractText()" class="w-full px-2 py-1.5 text-xs rounded border border-amber-300 outline-none">
+      </div>
+      <div>
+        <label class="block text-[9px] font-bold text-amber-700 uppercase mb-0.5">Contract Agreement Date</label>
+        <input type="text" id="cfg-contract-date" value="14/05/2026" oninput="updateContractText()" class="w-full px-2 py-1.5 text-xs rounded border border-amber-300 outline-none">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP PROGRESS TAB BAR -->
+  <nav class="bg-white border-b border-slate-200 px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar no-print flex-shrink-0">
+    <div id="steps-tab-container" class="flex items-center gap-2 whitespace-nowrap"></div>
+  </nav>
+
+  <!-- WIZARD VIEWPANE INTERFACE -->
+  <main class="flex-1 overflow-y-auto bg-slate-50">
+    <div class="max-w-4xl mx-auto p-4 md:py-6" id="onboarding-wizard">
+      
+      <!-- STEP 1: PERSONAL PARTICULARS -->
+      <section id="step-pane-0" class="onboarding-pane space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2">
+            <h2 class="text-sm font-black text-slate-900">1. Personal &amp; Contact Details</h2>
+            <p class="text-[10px] text-slate-500 mt-0.5">Provide identity parameters exactly as listed on your NZ Passport or Work Visa records.</p>
+          </div>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Legal Full Name <span class="text-red-500">*</span></label>
+              <input type="text" id="form-full-name" value="Sahara Lindsay-Alder" oninput="updateContractText();"
+                class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-tcc-green outline-none text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date of Birth <span class="text-red-500">*</span></label>
+                <input type="date" id="form-dob" value="2002-02-28" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-tcc-green outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Mobile Phone <span class="text-red-500">*</span></label>
+                <input type="tel" id="form-phone" placeholder="021 234 5678" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-tcc-green outline-none text-sm">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Email Address <span class="text-red-500">*</span></label>
+              <input type="email" id="form-email" placeholder="sahara@example.com" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-tcc-green outline-none text-sm">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Residential Address <span class="text-red-500">*</span></label>
+              <input type="text" id="form-address" value="52 Longlands Road west" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-tcc-green outline-none text-sm">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
+          <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider border-b pb-1">Emergency Contact / Next of Kin</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kin Full Name</label>
+              <input type="text" id="form-kin-name" placeholder="Contact Name" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Relationship</label>
+              <input type="text" id="form-kin-relation" placeholder="e.g. Parent / Spouse" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kin Emergency Phone</label>
+            <input type="tel" id="form-kin-phone" placeholder="022 987 6543" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm">
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: TAXATION & FINANCIAL CAPTURE -->
+      <section id="step-pane-1" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2">
+            <h2 class="text-sm font-black text-slate-900">2. NZ Tax, IRD &amp; Banking Setup</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">NZ IRD Number <span class="text-red-500">*</span></label>
+                <input type="text" id="form-ird" placeholder="e.g. 100-442-574" oninput="formatIRD();" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm font-mono tracking-wider">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tax Code <span class="text-red-500">*</span></label>
+                <select id="form-tax-code" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                  <option value="M">M (Primary Income)</option>
+                  <option value="ME">ME (Primary with IETC)</option>
+                  <option value="SB">SB (Secondary income)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">NZ Bank Account Details <span class="text-red-500">*</span></label>
+              <input type="text" id="form-bank" placeholder="e.g. 12-3145-0221238-01" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm font-mono tracking-wider">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: DYNAMIC 37-CLAUSE AGREEMENT VIEWPORT -->
+      <section id="step-pane-2" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2">
+            <h2 class="text-sm font-black text-slate-900">3. Individual Employment Agreement (37-Clause Unabridged Version)</h2>
+          </div>
+
+          <!-- FULL LIVE GENERATED MARKUP BOX -->
+          <div id="agreement-display-container" class="h-auto border border-slate-200 p-6 bg-slate-50 rounded-xl text-[11px] space-y-4 leading-relaxed text-slate-700 font-medium"></div>
+
+          <div class="flex items-start gap-2 py-2 border-t pt-4">
+            <input type="checkbox" id="form-contract-accept" class="mt-0.5">
+            <label class="text-[11px] text-slate-600 font-bold">I have read, understood, and accept my individual terms of employment consisting of all legal parameters set out above.</label>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Draw Signature With Finger / Mouse</label>
+            <div class="relative h-28 w-full border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 overflow-hidden">
+              <canvas id="signature-canvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+              <button type="button" onclick="clearSignaturePad()" class="absolute right-2 bottom-2 bg-slate-900/80 text-white font-extrabold text-[9px] px-2 py-1 rounded">Clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: INTERACTIVE MODULES -->
+      <section id="step-pane-3" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2 flex justify-between items-center">
+            <h2 class="text-sm font-black text-slate-900">4. Core Onboarding Modules</h2>
+            <span id="train-badge" class="text-[9px] font-black uppercase text-white bg-tcc-green px-2 py-0.5 rounded-full">Module 1/3</span>
+          </div>
+          <div class="bg-slate-50 border p-4 rounded-xl space-y-2">
+            <h3 id="train-title" class="text-xs font-black text-slate-900 uppercase tracking-wider">Title</h3>
+            <p id="train-text" class="text-xs text-slate-600 leading-relaxed font-medium">Text content...</p>
+          </div>
+          <div class="bg-emerald-50/50 p-4 border border-emerald-100 rounded-xl space-y-3">
+            <p id="train-question" class="text-xs font-extrabold text-slate-800">Question?</p>
+            <div id="train-options" class="space-y-1.5"></div>
+            <div id="train-feedback" class="p-2.5 rounded-lg text-xs font-bold hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: EQUIPMENT & LOGISTICS -->
+      <section id="step-pane-4" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2">
+            <h2 class="text-sm font-black text-slate-900">5. Uniform &amp; Hardware Checkout</h2>
+          </div>
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase">Polo Shirts Count</label>
+                <select id="form-u-qty" class="w-full p-2 border rounded-xl text-xs bg-white">
+                  <option value="2 Polos">2 Polos Provided</option>
+                  <option value="3 Polos">3 Polos Provided</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase">Garment Sizing</label>
+                <select id="form-u-size" class="w-full p-2 border rounded-xl text-xs bg-white">
+                  <option value="S">Small (S)</option>
+                  <option value="M">Medium (M)</option>
+                  <option value="L">Large (L)</option>
+                </select>
+              </div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <label class="flex items-start gap-2.5 p-2 bg-slate-50 rounded-lg text-xs font-bold"><input type="checkbox" id="chk-e1" class="mt-0.5"> Backpack Vacuum &amp; Tagged Power Lead</label>
+              <label class="flex items-start gap-2.5 p-2 bg-slate-50 rounded-lg text-xs font-bold"><input type="checkbox" id="chk-e2" class="mt-0.5"> 4-Colour Microfibre Cloth Pack</label>
+              <label class="flex items-start gap-2.5 p-2 bg-slate-50 rounded-lg text-xs font-bold"><input type="checkbox" id="chk-e3" class="mt-0.5"> GHS Compliant Chemical Caddy Kit</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: SUPERVISOR SIGN-OFF -->
+      <section id="step-pane-5" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+          <div class="border-b border-slate-50 pb-2">
+            <h2 class="text-sm font-black text-slate-900">6. Supervisor Verification Area</h2>
+          </div>
+          <div id="super-lock-box" class="bg-amber-50 border border-amber-200 p-4 rounded-xl space-y-2">
+            <div class="flex gap-2">
+              <input type="password" id="super-pin-input" placeholder="Enter supervisor code..." class="px-3 py-2 text-xs rounded-xl border bg-white outline-none w-full">
+              <button type="button" onclick="authSupervisorSection()" class="bg-tcc-green text-white font-bold text-xs px-4 py-2 rounded-xl">Unlock</button>
+            </div>
+          </div>
+          <div id="super-verified-content" class="hidden space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <input type="text" id="form-s-name" placeholder="Supervisor Name" class="p-2 border rounded-lg text-xs bg-slate-50">
+              <input type="text" id="form-s-site" placeholder="Audit Client Site" class="p-2 border rounded-lg text-xs bg-slate-50">
+            </div>
+            <textarea id="form-s-notes" rows="3" placeholder="Supervisor observation notes..." class="w-full p-2 border text-xs rounded-lg bg-slate-50"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 7: COMPLETE FILE -->
+      <section id="step-pane-6" class="onboarding-pane space-y-4 hidden">
+        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm text-center space-y-4">
+          <h2 class="text-base font-black text-slate-900">Onboarding File Ready!</h2>
+          <button onclick="compileAndPrintDossier()" class="w-full bg-tcc-green hover:bg-tcc-dark text-white font-bold py-3 rounded-xl shadow">🖨️ Compile &amp; Print HR Onboarding Dossier</button>
+        </div>
+      </section>
+
+      <!-- NAVIGATION BUTTONS -->
+      <div class="flex justify-between items-center mt-6 no-print">
+        <button id="btn-prev" onclick="prevPane()" class="px-4 py-2.5 bg-slate-100 font-bold text-xs text-slate-700 rounded-xl disabled:opacity-30">Back</button>
+        <button id="btn-next" onclick="nextPane()" class="px-5 py-2.5 bg-tcc-green font-bold text-xs text-white rounded-xl">Next Step</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- PRINT PRINT CONTAINER SUMMARY -->
+  <div id="print-view-dossier" class="hidden print-only print-container p-8 space-y-6 bg-white text-slate-900">
+    <div class="flex justify-between items-end border-b-2 border-tcc-dark pb-4">
+      <div>
+        <h1 class="text-xl font-black text-tcc-dark">THE CLEAN CREW NEW ZEALAND</h1>
+        <p class="text-[10px] font-bold text-slate-400 uppercase">Official Personnel Onboarding File &amp; Agreement Package</p>
+      </div>
+      <p class="text-xs font-bold" id="print-date">Date</p>
+    </div>
+    <div class="grid grid-cols-2 gap-6 text-xs">
+      <div class="space-y-1">
+        <h3 class="font-extrabold text-tcc-green border-b">1. Personal Profile</h3>
+        <p><b>Legal Name:</b> <span id="p-name">-</span></p>
+        <p><b>Physical Address:</b> <span id="p-address">-</span></p>
+      </div>
+    </div>
+    <div class="border p-6 bg-slate-50 rounded-xl space-y-2 page-break">
+      <h3 class="text-xs font-black text-tcc-dark border-b pb-1 uppercase">3. Executed Individual Employment Agreement</h3>
+      <div id="p-contract-injected" class="text-[10px] leading-relaxed space-y-3 text-slate-700 font-serif"></div>
+      <div class="flex items-center gap-4 mt-6 pt-3 border-t">
+        <img id="p-sig-image" class="h-14 border bg-white rounded" alt="Signature Record">
+        <div class="text-[10px] text-slate-500">
+          <p><b>Digitally Signed By:</b> <span id="p-sig-name">-</span></p>
+          <p><b>Timestamp:</b> <span id="p-sig-time">-</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const paneCount = 7;
+    let currentPaneIdx = 0;
+    let isSuperUnlocked = false;
+    let canvas = null, ctx = null, isDrawing = false;
+    let activeModuleIdx = 0;
+    let logoClickCount = 0;
+
+    const trainingData = [
+      { id: 1, title: "TCC Values & NZQA Pathways", text: "We align with Careerforce frameworks to provide New Zealand Certificate in Cleaning (Level 2 & 3) career criteria on-site. Our systems conform strictly to certified quality management standard ISO 9001.", q: "Which standard does TCC conform to for quality control?", options: ["ISO 9001 standard", "No verification standard"], correct: 0 },
+      { id: 2, title: "NZ Legislation (HSWA 2015)", text: "Under the Health and Safety at Work Act 2015, workers have a legal obligation to wear all free provided PPE. Safety Data Sheets (SDS) must be reachable inside 10 minutes.", q: "What is the legal deadline threshold to locate an SDS folder on-site?", options: ["Within 1 hour", "Within 10 minutes"], correct: 1 },
+      { id: 3, title: "Microfibre Color Codes", text: "Our coding rules avoid cross-contamination vectors completely: Red/Pink represents toilet systems, Yellow for bathroom basins/fixtures, Green for kitchen food surfaces, and Blue for general admin desks.", q: "Which cloth color is restricted to kitchen and food tables?", options: ["Blue", "Green"], correct: 1 }
+    ];
+
+    // PASSCODE GATEKEEPER ENGINE: Tracks secret taps on header logo row to show/lock options
+    function handleLogoClicks() {
+      logoClickCount++;
+      if (logoClickCount === 3) {
+        logoClickCount = 0;
+        const secret = prompt("Enter Master Admin Passcode:");
+        if (secret === "TCC2026" || secret === "1234") {
+          document.getElementById('admin-master-setup-btn').style.display = 'inline-flex';
+          document.getElementById('admin-config-panel').classList.remove('hidden');
+          alert("Admin Contract Console Unlocked successfully!");
+        } else {
+          alert("Unauthorized code.");
+        }
+      }
+    }
+
+    function lockAdminConsole() {
+      document.getElementById('admin-master-setup-btn').style.display = 'none';
+      document.getElementById('admin-config-panel').classList.add('hidden');
+      alert("Console successfully locked down and shielded from crew view.");
+    }
+
+    function buildTabs() {
+      const container = document.getElementById('steps-tab-container');
+      container.innerHTML = '';
+      const stepNames = ["Personnel", "Tax & Financial", "Agreement", "Education", "Logistics", "Supervisor", "Compile File"];
+      stepNames.forEach((name, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `tab-b-${idx}`;
+        btn.onclick = () => jumpToPane(idx);
+        btn.className = `px-3 py-1 rounded-full text-[11px] font-bold border ${idx === currentPaneIdx ? 'bg-tcc-green text-white border-emerald-600' : 'bg-slate-100 text-slate-500'}`;
+        btn.innerText = `${idx + 1}. ${name}`;
+        container.appendChild(btn);
+      });
+    }
+
+    function jumpToPane(idx) {
+      if (idx > currentPaneIdx && !validateStep()) return;
+      if (idx === 5 && !isSuperUnlocked) { alert("Requires Supervisor unlocking PIN code."); return; }
+      showPane(idx);
+    }
+
+    function showPane(idx) {
+      currentPaneIdx = idx;
+      buildTabs();
+      document.getElementById('nav-step-tracker').innerText = `Step ${idx + 1} of 7`;
+      
+      const panes = document.getElementsByClassName('onboarding-pane');
+      for (let i = 0; i < panes.length; i++) panes[i].classList.add('hidden');
+      document.getElementById(`step-pane-${idx}`).classList.remove('hidden');
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      if (idx === paneCount - 1) document.getElementById('btn-next').className = "hidden";
+      else {
+        document.getElementById('btn-next').className = "px-5 py-2.5 bg-tcc-green font-bold text-xs text-white rounded-xl";
+        document.getElementById('btn-next').innerText = idx === 5 ? "Finish File" : "Next Step";
+      }
+
+      if (idx === 2) {
+        updateContractText();
+        setTimeout(resizeCanvas, 100);
+      }
+      if (idx === 3) loadModule(activeModuleIdx);
+    }
+
+    function prevPane() { if (currentPaneIdx > 0) showPane(currentPaneIdx - 1); }
+    function nextPane() { if (validateStep()) showPane(currentPaneIdx === 5 ? 6 : currentPaneIdx + 1); }
+
+    function validateStep() {
+      if (currentPaneIdx === 0) return document.getElementById('form-full-name').value.trim() !== "";
+      if (currentPaneIdx === 1) {
+        const irdVal = document.getElementById('form-ird').value.replace(/\D/g, '');
+        const bankVal = document.getElementById('form-bank').value.replace(/\D/g, '');
+        return irdVal.length >= 8 && (bankVal.length === 15 || bankVal.length === 16);
+      }
+      if (currentPaneIdx === 2) return document.getElementById('form-contract-accept').checked;
+      return true;
+    }
+
+    function toggleAdminPanel() { document.getElementById('admin-config-panel').classList.toggle('hidden'); }
+
+    function updateContractText() {
+      const empName = document.getElementById('form-full-name').value.trim() || "[Employee Legal Full Name]";
+      const empAddress = document.getElementById('form-address').value.trim() || "[Employee Address]";
+      const wageRate = document.getElementById('cfg-wage').value;
+      const hoursDef = document.getElementById('cfg-hours').value;
+      const locDef = document.getElementById('cfg-location').value;
+      const commenceDate = document.getElementById('cfg-commence').value;
+      const contractDate = document.getElementById('cfg-contract-date').value;
+
+      const contractMarkup = `
+        <h3 class="text-center font-black text-sm text-slate-900 uppercase tracking-tight">Individual Employment Agreement</h3>
+        <p class="text-center font-bold text-xs text-slate-700">The Clean Crew Limited (Employer)[cite: 1]<br>And<br>${empName} (You)[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">This Agreement</p>
+        <p>is made on <span class="bg-yellow-100 px-1 font-bold rounded">${contractDate}</span>[cite: 1]<br>
+        Between<br>
+        See Item 1 of the Schedule (Employer)[cite: 1]<br>
+        and<br>
+        See Item 2 of the Schedule (You)[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">BACKGROUND</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>The Employer has agreed to employ you and you have agreed to work for the Employer in the position described at Item 3 of the Schedule.[cite: 1]</li>
+          <li>The Employer and you have agreed to enter into this Agreement to record the terms and conditions of your employment.[cite: 1]</li>
+          <li>The Employer acknowledges its obligation to apply the applicable employment protections to you and to abide by the provisions contained in any relevant legislation.[cite: 1]</li>
+        </ul>
+        <p><b>The Employer And You Agree that:</b></p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">DEFINITIONS</p>
+        <p><b>Agreement</b> means this employment agreement.[cite: 1]<br>
+        <b>Confidential Information</b> is defined as information, regardless of the form or medium in which it is recorded or stored, which relates to all unpatented inventions, ideas, know-how, concepts, trade secrets, processes, techniques, software, technical data, products and all other intellectual property, financial and business information and all other commercially valuable Company information, including client, customer and business contacts, which the Company regards as confidential to it and all copies, notes and records and all related information generated by you during the course of your employment. Confidential Information excludes, or as the case requires, ceases to include information which is, or becomes: available in the public domain; or required to be disclosed by law;[cite: 1]<br>
+        <b>Employment Relations Act</b> means the Employment Relations Act 2000.[cite: 1]<br>
+        <b>Employee Handbook</b> means the Employer’s policies and procedures.[cite: 1]<br>
+        <b>ESCT</b> means employer’s superannuation contribution tax in accordance with the KiwiSaver Act 2006 and the Income Tax Act 2007.[cite: 1]<br>
+        <b>Holidays Act</b> means the Holidays Act 2003.[cite: 1]<br>
+        <b>Intellectual Property</b> means all present and future copyright, registered and unregistered trademarks, patent, design or rights and any other intellectual or industrial property rights, discovery, invention, secret process or improvement in procedure of any kind whether arising from statute, under common law or in equity.[cite: 1]<br>
+        <b>Privacy Act</b> means the Privacy Act 2020.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">COMMENCEMENT AND WARRANTIES</p>
+        <p>1. This employment agreement is an individual employment agreement entered into under the Employment Relations Act 2000.[cite: 1]<br>
+        2. Your date of commencement of employment with the Employer is identified at Item 4 of the Schedule and continues until either party terminates the agreement in accordance with the terms of this agreement.[cite: 1]<br>
+        3. You agree that:<br>
+        • you hold the qualifications and have the skills as represented by you to the Employer;[cite: 1]<br>
+        • you have disclosed to the Employer any restraint or restriction which may affect your performance of work;[cite: 1]<br>
+        • you enter into this agreement without any form of coercion;[cite: 1]<br>
+        • you are legally entitled to work in New Zealand, and agree to produce the appropriate documentation where requested by the Employer; and[cite: 1]<br>
+        • you have and will maintain the licenses and qualifications necessary to fulfil your role.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">POSITION AND TITLE</p>
+        <p>4. You are employed in the position described at Item 3 of the Schedule.[cite: 1]<br>
+        5. You may be required to perform other tasks from time to time, as reasonably requested by the Employer.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">TRIAL PERIOD</p>
+        <p>6. You are employed under a 90-day trial period commencing on the date identified at Item 4 of the Schedule.[cite: 1]<br>
+        7. Should your commencement date change, your trial period will start on your first day of employment.[cite: 1]<br>
+        8. During the trial period, your employment may be terminated with 2 days’ notice by either party. The Employer may place you on garden leave during part or all of your notice period.[cite: 1]<br>
+        9. If your employment is terminated during the trial period you may not pursue a personal grievance on the grounds of unjustified dismissal or other legal proceedings against the Employer in respect of the dismissal.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">PROBATION</p>
+        <p>10. Following the completion of your trial period, your employment is probationary for a further three months of employment.[cite: 1]<br>
+        11. During the probationary period, your employment may be terminated with one week’s notice by either party, or payment in lieu of such notice.[cite: 1]<br>
+        12. The Employer may, at its discretion, extend the probationary period.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">PRINCIPAL DUTIES</p>
+        <p>13. You will be provided with an outline of your duties before commencement of your employment. These duties may be modified and updated by the Employer from time to time following agreement by you. The outline is not intended to be an exhaustive list of the duties you may be required to perform, rather an indication of the kinds of duties that fall within the scope of the position.[cite: 1]<br>
+        14. You also have general duties to:<br>
+        • comply with reasonable directions given to you by the Employer;[cite: 1]<br>
+        • at all times act faithfully, honestly and diligently;[cite: 1]<br>
+        • deal with the Employer in good faith in all aspects of the employment relationship;[cite: 1]<br>
+        • ensure you are performing solely work-related activities in work time;[cite: 1]<br>
+        • exhibit a professional and courteous attitude when dealing with the Employer, its customers, employees, suppliers and other members of the public; and[cite: 1]<br>
+        • act in the Employer’s best interests at all times.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">LICENCES, CLEARANCES AND REGISTRATIONS</p>
+        <p>15. You are required to hold and maintain the following: N/A[cite: 1]<br>
+        16. The Employer may require you to provide evidence that you hold the above. These are considered essential requirements of your role. The Employer reserves the right to terminate your employment without notice in the event that you fail to maintain these and you are unable to perform the requirements of your role. You must notify the Employer immediately in the event that you no longer hold, or are no longer eligible to hold, any of the above.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">EMPLOYER POLICIES AND PROCEDURES</p>
+        <p>17. You agree that:<br>
+        • you will comply with all the Employer’s policies and procedures, as amended from time to time at the sole discretion of the Employer;[cite: 1]<br>
+        • the specific detail of the Employer’s policies do not form a term of your agreement; and[cite: 1]<br>
+        • failure to comply with the Employer’s policies may result in disciplinary action, up to and including dismissal.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">PLACE OF EMPLOYMENT</p>
+        <p>18. Your primary place of employment is described in Item 5 of the Schedule. You will be required to work at this location, and at any other reasonable location as directed from time to time by the Employer. You may also be required to travel as reasonably necessary for the performance of your duties.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">HOURS OF WORK</p>
+        <p>19. The business’ normal span of hours of operation are outlined at Item 6 of the Schedule.[cite: 1] Your hours and days of work shall be set by the Employer in advance in accordance with a roster.[cite: 1] You will be required to work <span class="bg-yellow-100 px-1 font-bold text-slate-900 rounded">${hoursDef}</span> within the business’ normal hours of operation.[cite: 1] The Employer may offer you additional hours from time to time.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">TIME RECORDING</p>
+        <p>20. You are required to complete regular time recordings as directed by management. You are responsible for the completion of your own time record. Completing time records on behalf of another employee or permitting another employee to do so on your behalf, may result in disciplinary action, up to and including dismissal.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">REMUNERATION</p>
+        <p>21. Your rate of pay is set out at Item 7 of the Schedule.[cite: 1] Overtime authorised by the Employer will be paid at the rate of pay set out at Item 7 of the Schedule.[cite: 1] Your pay shall be paid Fortnightly via direct transfer into your nominated bank account.[cite: 1] You will be automatically enrolled in the KiwiSaver scheme, unless you elect to opt-out.[cite: 1] The Employer agrees to make contributions to your KiwiSaver account in accordance with the provisions of the KiwiSaver Act 2006.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">REST AND MEAL BREAKS</p>
+        <p>22. You will be entitled to rest and meal breaks in accordance with the Employment Relations Act.[cite: 1] Provisions regarding agreed timing of rest and meal breaks are set out in the Employee Handbook.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">ANNUAL LEAVE</p>
+        <p>23. In line with the legislation in force at the time of entering into this agreement, you will be entitled to four weeks paid annual leave after 12 months of continuous service with the Employer, and an additional four weeks at each anniversary date, calculated in accordance with the provisions of the Holidays Act.[cite: 1] The Employer agrees to provide at least the minimum entitlement under the Holidays Act if entitlements are altered by legislation after this agreement is entered into.[cite: 1] Additional provisions regarding annual leave are set out in the Employee Handbook.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">SICK LEAVE</p>
+        <p>24. In line with the legislation in force at the time of entering into this agreement, after 6 months of continuous employment with the Employer you shall be entitled to 10 days sick leave, with an additional 10 days sick leave for each subsequent 12-month period of service.[cite: 1] The Employer agrees to provide at least the minimum entitlement under the Holidays Act if entitlements are altered by legislation after this agreement is entered into.[cite: 1] You must provide satisfactory documentary evidence in accordance with the Employer's policies.[cite: 1] Where you do not have access to paid sick leave entitlements, you are required to provide documentary evidence for any period of absence due to sickness in the form of a medical certificate.[cite: 1] Any costs incurred for obtaining this evidence will be paid by you.[cite: 1] Additional provisions regarding sick leave are set out in the Employee Handbook.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">OTHER LEAVE</p>
+        <p>25. All other leave will be provided to you in accordance with the Employer’s policy and/or relevant legislation, whichever is more generous.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">PUBLIC HOLIDAYS</p>
+        <p>26. You are entitled to public holidays in accordance with the Holidays Act.[cite: 1] The Employer may request you to work on a public holiday.[cite: 1] You will be paid at a rate of time and half for all hours worked on a public holiday and will be entitled to an alternative paid holiday day at a later date determined by agreement between you and the Employer.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">DISCRETIONARY BONUS</p>
+        <p>27. The Employer may from time to time elect to pay a discretionary bonus based upon various considerations, including your performance, the profitability and future forecasts of the business.[cite: 1] The Employer will provide details of any applicable bonus scheme to you upon the commencement of your employment, or at the time any such scheme is introduced.[cite: 1] Any payments made will be entirely discretionary and the Employer reserves the right to vary, alter or withdraw its bonus arrangements without notice.[cite: 1] It is a condition of any bonus that you are employed by the Employer at the time any payment falls due.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">ADDITIONAL PROVISIONS (VEHICLES, CARDS, PHONES)</p>
+        <p>28. <b>Company Motor Vehicle:</b> You may, from time to time, be required to use company motor vehicles to enable you to efficiently perform your duties.[cite: 1] This vehicle is provided solely for work-related use.[cite: 1] The continued provision of a company motor vehicle is conditional upon you at all times holding a valid driver's license.[cite: 1]<br>
+        29. <b>Company Fuel Card:</b> You may be provided with a company fuel card in order to complete your duties as directed by the Employer.[cite: 1] This fuel card may only be used for business purposes.[cite: 1]<br>
+        30. <b>Company Mobile Phone:</b> You may be provided with a company mobile phone in order to complete your duties as directed by the Employer.[cite: 1] This mobile phone may only be used for business purposes.[cite: 1] Reasonable personal use is only permitted where specifically authorised by the Employer.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">CONFIDENTIAL INFORMATION</p>
+        <p>31. You agree at all times during and after your employment with the Employer:<br>
+        • to refrain from directly or indirectly disclosing to a third party Confidential Information except in the proper course of carrying out your duties;[cite: 1]<br>
+        • not to use the Confidential Information for any purpose other than for the benefit of the Employer;[cite: 1]<br>
+        • to keep confidential all Company Confidential Information; and[cite: 1]<br>
+        • to comply with the terms of this Agreement unless otherwise required by applicable laws or regulations.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">COPYRIGHT AND INTELLECTUAL PROPERTY</p>
+        <p>32. All Intellectual Property rights arising from any works created or developed by you in the course of your employment (whether alone or with others) will belong to the Employer and you agree to immediately disclose to the Employer all such works.[cite: 1] You agree that all existing Intellectual Property rights, title and interest in all works created or developed by you in the course of your employment are vested in the Employer.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">WAGES DEDUCTIONS &amp; SUSPENSION</p>
+        <p>33. <b>Deductions from wages:</b> You consent, pursuant to the Wages Protection Act 1983, to the Employer deducting from your pay, including holiday pay, any overpayments, outstanding debts owed to the Employer, the value of any unreturned property or any property returned in a damaged state.[cite: 1] If you do not give the required termination notice period, you consent to the Employer deducting the sum equivalent to the remuneration for the unworked termination notice period.[cite: 1]<br>
+        34. <b>Suspension:</b> The Employer may suspend you from work or from any of your standard duties and responsibilities for health and safety reasons or to enable the Employer to investigate any employment issue.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">TERMINATION OF EMPLOYMENT</p>
+        <p>35. The Employer may terminate your employment without notice for serious breach, dishonesty, misconduct, neglect, criminal conviction, or being under the influence of drugs/alcohol.[cite: 1] Following completion of trial/probationary blocks, either party may terminate this Agreement by providing three weeks’ written notice.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">NON-SOLICITATION AND NON-COMPETE</p>
+        <p>36. From the date your employment ends, you agree not to solicit business from any client for a duration of six (6) months, nor entice any employee away.[cite: 1] You agree not to engage in a business that competes with the Employer for a duration of three (3) months within 5 kilometres from your scheduled location.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">REDUNDANCY AND RESTRUCTURING</p>
+        <p>37. If your position is made redundant, you shall not be entitled to any redundancy payment.[cite: 1] In a restructuring, the Employer will negotiate with the potential new employer regarding employee transfers.[cite: 1]</p>
+        
+        <p class="border-b border-slate-300 pb-1 font-bold text-slate-900">RESOLUTION OF PROBLEMS &amp; GOVERNING LAW</p>
+        <p>Grievances must be presented within 90 days.[cite: 1] This Agreement shall be governed by the laws of New Zealand.[cite: 1]</p>
+
+        <!-- OFFICIAL FIXED SCHEDULE DESIGN SECTION -->
+        <div class="border-2 border-slate-300 font-sans mt-6 p-4 bg-white rounded-xl space-y-2">
+          <p class="text-xs font-black text-slate-900 tracking-wide border-b pb-1 uppercase">Schedule</p>
+          <p><b>Item 1 | Employer Name and Details:</b> The Clean Crew Limited (520 Omahu Road, Hastings 4120)[cite: 1]</p>
+          <p><b>Item 2 | Your Name and Details:</b> <span class="bg-emerald-100 px-1 rounded font-bold">${empName}</span> (${empAddress})[cite: 1]</p>
+          <p><b>Item 3 | Position:</b> Crew Member[cite: 1]</p>
+          <p><b>Item 4 | Commencement Date:</b> ${commenceDate}[cite: 1]</p>
+          <p><b>Item 5 | Location:</b> ${locDef}[cite: 1]</p>
+          <p><b>Item 6 | Business Normal Hours of Operation:</b> Monday to Sunday, 24/7[cite: 1]</p>
+          <p><b>Item 7 | Pay:</b> ${wageRate} per hour[cite: 1]</p>
+          <p><b>Item 8 | Hours Allocation Scope:</b> <span class="bg-amber-100 px-1 rounded font-bold">${hoursDef}</span></p>
+          <p><b>Item 9 | Governing Law:</b> New Zealand[cite: 1]</p>
+        </div>
+      `;
+      
+      document.getElementById('agreement-display-container').innerHTML = contractMarkup;
+      document.getElementById('p-contract-injected').innerHTML = contractMarkup;
+    }
+
+    function initSignatureCanvas() {
+      canvas = document.getElementById('signature-canvas');
+      ctx = canvas.getContext('2d');
+      canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+      canvas.addEventListener('mousemove', (e) => { if (isDrawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } });
+      canvas.addEventListener('mouseup', () => isDrawing = false);
+      
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault(); isDrawing = true; const t = e.touches[0]; const r = canvas.getBoundingClientRect();
+        ctx.beginPath(); ctx.moveTo(t.clientX - r.left, t.clientY - r.top);
+      });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault(); if (!isDrawing) return; const t = e.touches[0]; const r = canvas.getBoundingClientRect();
+        ctx.lineTo(t.clientX - r.left, t.clientY - r.top); ctx.stroke();
+      });
+      canvas.addEventListener('touchend', () => isDrawing = false);
+    }
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#1e3f20'; ctx.lineCap = 'round';
+    }
+
+    function clearSignaturePad() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function formatIRD() {
+      let input = document.getElementById('form-ird');
+      let val = input.value.replace(/\D/g, '').substring(0, 9);
+      if (val.length > 6) input.value = `${val.substring(0,3)}-${val.substring(3,6)}-${val.substring(6)}`;
+      else if (val.length > 3) input.value = `${val.substring(0,3)}-${val.substring(3)}`;
+      else input.value = val;
+    }
+
+    function loadModule(idx) {
+      activeModuleIdx = idx;
+      const mod = trainingData[idx];
+      document.getElementById('train-badge').innerText = `Module ${mod.id} of 3`;
+      document.getElementById('train-title').innerText = mod.title;
+      document.getElementById('train-text').innerText = mod.text;
+      document.getElementById('train-question').innerText = mod.q;
+
+      const optBox = document.getElementById('train-options');
+      optBox.innerHTML = '';
+      document.getElementById('train-feedback').className = "hidden p-2.5 rounded-lg text-xs font-bold";
+
+      mod.options.forEach((opt, oIdx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-2 border rounded-lg text-xs bg-white font-semibold";
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if (oIdx === mod.correct) {
+            document.getElementById('train-feedback').className = "p-2.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border block";
+            document.getElementById('train-feedback').innerHTML = idx < 2 ? `✔️ Correct! <button onclick="loadModule(${idx+1})" class="bg-tcc-green text-white text-[9px] px-2 py-0.5 rounded ml-2">Next</button>` : "✔️ Core onboarding lessons verified!";
+          } else {
+            document.getElementById('train-feedback').className = "p-2.5 rounded-lg text-xs font-bold bg-red-50 text-red-800 border block";
+            document.getElementById('train-feedback').innerText = "❌ Incorrect answer selection.";
+          }
+        };
+        optBox.appendChild(btn);
+      });
+    }
+
+    function authSupervisorSection() {
+      const pin = document.getElementById('super-pin-input').value;
+      if (pin === "TCC2026" || pin === "1234") {
+        isSuperUnlocked = true;
+        document.getElementById('super-lock-box').classList.add('hidden');
+        document.getElementById('super-verified-content').classList.remove('hidden');
+      } else alert("Invalid Supervisor PIN code.");
+    }
+
+    function compileAndPrintDossier() {
+      const name = document.getElementById('form-full-name').value.trim();
+      document.getElementById('p-name').innerText = name;
+      document.getElementById('p-address').innerText = document.getElementById('form-address').value;
+      document.getElementById('p-sig-image').src = canvas.toDataURL("image/png");
+      document.getElementById('p-sig-name').innerText = name;
+      document.getElementById('p-sig-time').innerText = new Date().toLocaleString('en-NZ');
+      document.getElementById('print-date').innerText = new Date().toLocaleDateString('en-NZ');
+      window.print();
+    }
+
+    initSignatureCanvas();
+    updateContractText();
+    showPane(0);
+  </script>
+</body>
+</html>
